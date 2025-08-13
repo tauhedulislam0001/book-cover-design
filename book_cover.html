@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Cover Editor</title>
+    <link rel="stylesheet" href="book.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="app-brand">
+            <h1>Book Cover Editor</h1>
+        </div>
+        <nav class="main-nav">
+            <ul>
+                <li><button class="action-button" aria-label="New Project">New</button></li>
+                <li><button class="action-button" aria-label="Open Project">Open</button></li>
+                <li><button class="action-button primary-action" aria-label="Save Project">Save</button></li>
+                <li><button class="action-button primary-action" aria-label="Export Cover">Export</button></li>
+            </ul>
+        </nav>
+        <div class="user-info">
+            <button class="user-avatar" aria-label="User Profile">User</button>
+            <button class="action-button icon-only" aria-label="Help">?</button>
+        </div>
+    </header>
+
+    <div class="top-toolbar">
+        <div class="toolbar-group">
+            <button class="toolbar-button" aria-label="Undo">Undo</button>
+            <button class="toolbar-button" aria-label="Redo">Redo</button>
+        </div>
+        <div class="toolbar-group">
+            <button class="toolbar-button" aria-label="Zoom In">Zoom In</button>
+            <button class="toolbar-button" aria-label="Zoom Out">Zoom Out</button>
+            <button class="toolbar-button" aria-label="Fit to Screen">Fit</button>
+        </div>
+        <div class="toolbar-group">
+            <button class="toolbar-button" aria-label="Toggle Grid">Grid</button>
+            <button class="toolbar-button" aria-label="Align Elements">Align</button>
+        </div>
+    </div>
+
+    <main class="editor-main">
+
+        <aside class="left-sidebar">
+            <div class="panel-tabs">
+                <button class="tab-button active" data-panel="templates">Templates</button>
+                <button class="tab-button" data-panel="elements">Elements</button>
+                <button class="tab-button" data-panel="layers">Layers</button>
+            </div>
+
+            <div class="panel-content">
+                <div id="templates-panel" class="panel active">
+                    <h3>Templates</h3>
+                    <div class="template-grid">
+                        <div class="template-item">Template 1</div>
+                        <div class="template-item">Template 2</div>
+                        <div class="template-item">Template 3</div>
+                        <div class="template-item">Template 4</div>
+                    </div>
+                </div>
+
+                <div id="elements-panel" class="panel hidden">
+                    <h3>Elements Library</h3>
+                    <div class="element-category">
+                        <h4>Images</h4>
+                        <button class="upload-button">Upload Image</button>
+                        <div class="asset-grid">
+                            <div class="asset-item">Img 1</div>
+                            <div class="asset-item">Img 2</div>
+                            <div class="asset-item">Img 3</div>
+                        </div>
+                    </div>
+                    <div class="element-category">
+                        <h4>Shapes</h4>
+                        <div class="asset-grid">
+                            <div class="asset-item">Square</div>
+                            <div class="asset-item">Circle</div>
+                            <div class="asset-item">Triangle</div>
+                        </div>
+                    </div>
+                    <div class="element-category">
+                        <h4>Text Styles</h4>
+                        <div class="asset-grid">
+                            <div class="asset-item">Heading Style</div>
+                            <div class="asset-item">Body Text Style</div>
+                            <div class="asset-item">Quote Style</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="layers-panel" class="panel hidden">
+                    <h3>Layers</h3>
+                    <ul class="layer-list">
+                        <li class="layer-item" data-layer-id="layer3">Layer 3 (Text)</li>
+                        <li class="layer-item" data-layer-id="layer2">Layer 2 (Image)</li>
+                        <li class="layer-item" data-layer-id="layer1">Layer 1 (Background)</li>
+                    </ul>
+                </div>
+            </div>
+        </aside>
+
+        <section class="canvas-area">
+            <div id="book-cover-canvas" class="design-canvas">
+                <div class="canvas-element text-element" data-type="text" data-id="el1" style="top: 100px; left: 50px; width: 200px; height: 50px;">Book Title</div>
+                <img class="canvas-element image-element" data-type="image" data-id="el2" src="https://via.placeholder.com/150x200?text=Book+Image" alt="Book Cover Image" style="top: 200px; left: 80px; width: 150px; height: 200px;">
+                <div class="canvas-element shape-element" data-type="shape" data-id="el3" style="top: 50px; left: 250px; width: 80px; height: 80px;"></div>
+            </div>
+        </section>
+
+        <aside class="right-sidebar">
+            <h3>Properties</h3>
+            <div class="properties-panel-content">
+                <p id="no-element-selected" style="text-align: center; color: #777; margin-top: 20px;">Select an element on the canvas to edit its properties.</p>
+
+                <div class="property-group" id="text-properties" style="display: none;">
+                    <h4>Text Properties</h4>
+                    <label for="font-family">Font Family:</label>
+                    <select id="font-family">
+                        <option value="Inter, sans-serif">Inter</option>
+                        <option value="Arial, sans-serif">Arial</option>
+                        <option value="Georgia, serif">Georgia</option>
+                    </select>
+
+                    <label for="font-size">Font Size:</label>
+                    <input type="number" id="font-size" value="24" min="8" max="100">
+
+                    <label for="font-color">Color:</label>
+                    <input type="color" id="font-color" value="#000000">
+
+                    <label for="line-height">Line Height:</label>
+                    <input type="number" id="line-height" value="1.2" step="0.1" min="0.5">
+
+                    <label for="text-align">Alignment:</label>
+                    <div class="align-buttons">
+                        <button data-align="left">Left</button>
+                        <button data-align="center">Center</button>
+                        <button data-align="right">Right</button>
+                    </div>
+                </div>
+
+                <div class="property-group" id="image-properties" style="display: none;">
+                    <h4>Image Properties</h4>
+                    <button class="action-button">Replace Image</button>
+                    <button class="action-button">Crop</button>
+                    <label for="image-opacity">Opacity:</label>
+                    <input type="range" id="image-opacity" min="0" max="1" step="0.01" value="1">
+                </div>
+
+                 <div class="property-group" id="shape-properties" style="display: none;">
+                    <h4>Shape Properties</h4>
+                    <label for="shape-fill-color">Fill Color:</label>
+                    <input type="color" id="shape-fill-color" value="#ffc107">
+                    <label for="shape-border-color">Border Color:</label>
+                    <input type="color" id="shape-border-color" value="#dc3545">
+                     <label for="shape-border-width">Border Width:</label>
+                    <input type="number" id="shape-border-width" value="0" min="0" max="20">
+                </div>
+
+                <div class="property-group" id="general-properties" style="display: none;">
+                    <h4>Position & Size</h4>
+                    <label for="element-x">X:</label>
+                    <input type="number" id="element-x" value="0">
+                    <label for="element-y">Y:</label>
+                    <input type="number" id="element-y" value="0">
+                    <label for="element-width">Width:</label>
+                    <input type="number" id="element-width" value="100">
+                    <label for="element-height">Height:</label>
+                    <input type="number" id="element-height" value="100">
+                    <label for="element-rotation">Rotation:</label>
+                    <input type="number" id="element-rotation" value="0">
+                </div>
+            </div>
+        </aside>
+
+    </main>
+
+    <footer class="app-footer">
+        <div class="status-bar">Status: Ready</div>
+        <div class="dimensions">Canvas: 300px x 450px</div>
+        <div class="version-info">v1.0.0</div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

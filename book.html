@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Book Cover Designer</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            background: #f0f0f0;
+        }
+
+        .toolbar {
+            padding: 10px;
+            background: #fff;
+            border-bottom: 1px solid #ccc;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .cover-editor {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px;
+            overflow-x: auto;
+        }
+
+        .canvas-container {
+            display: flex;
+            background: #fff;
+            border: 1px solid #999;
+            position: relative;
+            width: 900px;
+            height: 600px;
+        }
+
+        .panel {
+            width: 300px;
+            height: 100%;
+            border-right: 1px dashed #ccc;
+            position: relative;
+        }
+
+        .spine {
+            width: 60px;
+            height: 100%;
+            background: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            writing-mode: vertical-rl;
+            text-align: center;
+            font-weight: bold;
+            border-right: 1px dashed #ccc;
+        }
+
+        .guide-line {
+            position: absolute;
+            background-color: red;
+        }
+
+        .bleed {
+            border: 2px dashed red;
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .editable {
+            position: absolute;
+            border: 1px dashed #000;
+            padding: 5px;
+            background: rgba(255, 255, 255, 0.8);
+            cursor: move;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="toolbar">
+        <button onclick="addTextLayer('front')">Add Text (Front)</button>
+        <button onclick="addTextLayer('back')">Add Text (Back)</button>
+        <button onclick="addTextLayer('spine')">Add Text (Spine)</button>
+        <input type="file" accept="image/*" onchange="uploadImage(event, 'front')"> Front Img
+        <input type="file" accept="image/*" onchange="uploadImage(event, 'back')"> Back Img
+        <button onclick="exportCover()">Export</button>
+    </div>
+
+    <div class="cover-editor">
+        <div class="canvas-container" id="canvas">
+            <div class="panel" id="back-cover"></div>
+            <div class="spine" id="spine-text">Spine</div>
+            <div class="panel" id="front-cover"></div>
+        </div>
+    </div>
+
+    <script>
+        function addTextLayer(section) {
+            const el = document.createElement('div');
+            el.className = 'editable';
+            el.contentEditable = true;
+            el.textContent = 'New Text';
+            el.style.left = '20px';
+            el.style.top = '20px';
+
+            dragElement(el);
+
+            document.getElementById(`${section}-cover` || 'spine-text').appendChild(el);
+        }
+
+        function uploadImage(event, section) {
+            const reader = new FileReader();
+            reader.onload = function () {
+                document.getElementById(`${section}-cover`).style.backgroundImage = `url('${reader.result}')`;
+                document.getElementById(`${section}-cover`).style.backgroundSize = 'cover';
+                document.getElementById(`${section}-cover`).style.backgroundPosition = 'center';
+            }
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        function exportCover() {
+            import('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js').then(() => {
+                html2canvas(document.getElementById('canvas')).then(canvas => {
+                    const link = document.createElement('a');
+                    link.download = 'book_cover.png';
+                    link.href = canvas.toDataURL();
+                    link.click();
+                });
+            });
+        }
+
+        function dragElement(elmnt) {
+            let pos1 = 0, pos2 = 0, pos3 = 0, pos4 = 0;
+            elmnt.onmousedown = dragMouseDown;
+
+            function dragMouseDown(e) {
+                e = e || window.event;
+                e.preventDefault();
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                document.onmouseup = closeDragElement;
+                document.onmousemove = elementDrag;
+            }
+
+            function elementDrag(e) {
+                e = e || window.event;
+                e.preventDefault();
+                pos1 = pos3 - e.clientX;
+                pos2 = pos4 - e.clientY;
+                pos3 = e.clientX;
+                pos4 = e.clientY;
+                elmnt.style.top = (elmnt.offsetTop - pos2) + "px";
+                elmnt.style.left = (elmnt.offsetLeft - pos1) + "px";
+            }
+
+            function closeDragElement() {
+                document.onmouseup = null;
+                document.onmousemove = null;
+            }
+        }
+    </script>
+</body>
+
+</html>
